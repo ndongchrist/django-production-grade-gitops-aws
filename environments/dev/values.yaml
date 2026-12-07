@@ -6,7 +6,7 @@ environment: dev
 replicaCount: 1
 image:
   # Remplace ACCOUNT_ID par ton numéro de compte AWS (12 chiffres)
-  repository: ACCOUNT_ID.dkr.ecr.eu-west-3.amazonaws.com/django-app
+  repository: 908348521756.dkr.ecr.eu-west-3.amazonaws.com/django-app
   # ⚠️ Ne pas modifier à la main : mis à jour automatiquement par le pipeline
   # de django-production-grade-app-aws à chaque push sur main.
   tag: ""
