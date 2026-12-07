@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: django-prod
+  namespace: argocd
+  finalizers:
+    # Supprimer l'application supprime aussi ses ressources (et donc le load balancer)
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: django
+  source:
+    repoURL: https://github.com/ndongchrist/django-production-grade-gitops-aws.git
+    targetRevision: main
+    path: charts/django-app
+    helm:
+      releaseName: django-app
+      valueFiles:
+        # Chemin relatif au dossier du chart
+        - ../../environments/prod/values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: django-prod
+  syncPolicy:
+    automated:
+      prune: true     # supprime du cluster ce qui a été supprimé de Git
+      selfHeal: true  # annule toute modification faite à la main dans le cluster
+    syncOptions:
+      - CreateNamespace=true

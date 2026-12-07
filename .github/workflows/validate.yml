@@ -1,0 +1,45 @@
+name: Valider la configuration
+
+# Tourne sur chaque pull request (dont les promotions vers la prod) et sur main.
+# Si le chart ne produit pas un YAML valide, on le sait AVANT qu'ArgoCD ne l'applique.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  helm:
+    name: Helm lint + template (dev et prod)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: v4.3.2
+
+      - name: Vérifier le chart pour chaque environnement
+        run: |
+          for ENV in dev prod; do
+            echo "──────── $ENV ────────"
+            helm lint charts/django-app -f "environments/$ENV/values.yaml"
+            helm template django-app charts/django-app \
+              -f "environments/$ENV/values.yaml" \
+              --namespace "django-$ENV" > "rendu-$ENV.yaml"
+            grep -E "image:|replicas:" "rendu-$ENV.yaml"
+          done
+
+      - name: Résumé du changement d'image
+        if: github.event_name == 'pull_request'
+        run: |
+          {
+            echo "### Images déployées après fusion"
+            echo "| Environnement | Image |"
+            echo "|---|---|"
+            for ENV in dev prod; do
+              echo "| $ENV | \`$(grep -m1 'image:' "rendu-$ENV.yaml" | awk '{print $2}' | tr -d '"')\` |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

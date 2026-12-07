@@ -1,0 +1,10 @@
+apiVersion: v2
+name: django-app
+description: Application Django du projet DevOps 60 jours, déployée sur Amazon EKS
+type: application
+
+# Version du CHART : à augmenter quand on modifie les templates ou les valeurs par défaut
+version: 0.2.0
+
+# Version de l'APPLICATION par défaut (l'étiquette réelle est dans environments/<env>/values.yaml)
+appVersion: "1.0.0"

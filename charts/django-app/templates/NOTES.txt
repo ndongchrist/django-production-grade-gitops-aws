@@ -1,0 +1,13 @@
+✅ {{ .Chart.Name }} déployé dans le namespace "{{ .Release.Namespace }}" (environnement : {{ .Values.environment }})
+   Release : {{ .Release.Name }} · révision {{ .Release.Revision }} · image : {{ include "django-app.image" . }}
+
+{{- if eq .Values.service.type "LoadBalancer" }}
+
+Adresse de l'application (le load balancer peut mettre 2 à 3 minutes à répondre) :
+  kubectl get svc {{ include "django-app.fullname" . }} -n {{ .Release.Namespace }} -o jsonpath='{.status.loadBalancer.ingress[0].hostname}'
+{{- else }}
+
+Accès local :
+  kubectl port-forward svc/{{ include "django-app.fullname" . }} -n {{ .Release.Namespace }} 8000:{{ .Values.service.port }}
+  puis http://localhost:8000
+{{- end }}

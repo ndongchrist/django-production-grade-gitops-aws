@@ -1,0 +1,27 @@
+# ──────────────────────────────────────────────────────────────
+# Un "projet" ArgoCD = un périmètre de sécurité.
+# Les applications du projet "django" ne peuvent :
+#   - lire que le dépôt GitOps,
+#   - déployer que dans les namespaces django-dev et django-prod.
+# ──────────────────────────────────────────────────────────────
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: django
+  namespace: argocd
+  annotations:
+    # Vague -1 : le projet est créé AVANT les applications qui l'utilisent
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Application Django du projet DevOps 60 jours
+  sourceRepos:
+    - https://github.com/ndongchrist/django-production-grade-gitops-aws.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: django-dev
+    - server: https://kubernetes.default.svc
+      namespace: django-prod
+  # Seule ressource "globale" autorisée : créer les namespaces
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace

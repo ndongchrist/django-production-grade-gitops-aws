@@ -1,0 +1,27 @@
+# ──────────────────────────────────────────────────────────────
+# L'application "racine" (pattern App of Apps).
+# C'est la SEULE chose qu'on applique à la main, une seule fois :
+#   kubectl apply -f argocd/root.yaml
+# Ensuite, ArgoCD lit le dossier argocd/apps/ et crée tout le reste tout seul.
+# ──────────────────────────────────────────────────────────────
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+  finalizers:
+    # Supprimer "root" supprime aussi les applications qu'elle a créées
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ndongchrist/django-production-grade-gitops-aws.git
+    targetRevision: main
+    path: argocd/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
