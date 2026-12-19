@@ -1,0 +1,24 @@
+{{- /*
+Jour 56 : l'adresse publique de l'application.
+Une HTTPRoute « s'accroche » à un écouteur de la Gateway (parentRefs)
+et lui dit : « les requêtes pour ce nom de domaine, envoie-les à mon Service ».
+*/ -}}
+{{- if .Values.httpRoute.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "django-app.fullname" . }}
+  labels:
+    {{- include "django-app.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: {{ .Values.httpRoute.gateway.name }}
+      namespace: {{ .Values.httpRoute.gateway.namespace }}
+      sectionName: {{ required "httpRoute.gateway.sectionName est obligatoire (ex. https-dev)" .Values.httpRoute.gateway.sectionName }}
+  hostnames:
+    - {{ required "httpRoute.hostname est obligatoire (ex. dev.devops60.nupxia.com)" .Values.httpRoute.hostname | quote }}
+  rules:
+    - backendRefs:
+        - name: {{ include "django-app.fullname" . }}
+          port: {{ .Values.service.port }}
+{{- end }}

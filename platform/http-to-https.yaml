@@ -1,0 +1,23 @@
+# ──────────────────────────────────────────────────────────────
+# Toute requête en HTTP est redirigée vers HTTPS (code 301).
+# Les défis Let's Encrypt (/.well-known/acme-challenge/...) ne sont PAS
+# redirigés : la route temporaire de cert-manager est plus précise,
+# donc prioritaire.
+# ──────────────────────────────────────────────────────────────
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: http-to-https
+  namespace: gateway
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  parentRefs:
+    - name: main
+      sectionName: http
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301

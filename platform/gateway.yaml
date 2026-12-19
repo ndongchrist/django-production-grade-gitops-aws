@@ -1,0 +1,62 @@
+# ──────────────────────────────────────────────────────────────
+# LA porte d'entrée du cluster : UN seul load balancer AWS pour
+# toutes les adresses (prod, dev, ArgoCD).
+#
+# L'annotation cert-manager.io/cluster-issuer suffit : cert-manager lit
+# chaque écouteur HTTPS et crée automatiquement son certificat,
+# rangé dans le Secret indiqué par certificateRefs.
+# ──────────────────────────────────────────────────────────────
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: main
+  namespace: gateway
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  gatewayClassName: envoy
+  listeners:
+    # Port 80 : sert aux défis Let's Encrypt et à la redirection vers HTTPS
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same
+
+    # Port 443 : un écouteur (et un certificat) par adresse
+    - name: https-prod
+      protocol: HTTPS
+      port: 443
+      hostname: devops60.nupxia.com
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: prod-tls
+      allowedRoutes:
+        namespaces:
+          from: All
+
+    - name: https-dev
+      protocol: HTTPS
+      port: 443
+      hostname: dev.devops60.nupxia.com
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: dev-tls
+      allowedRoutes:
+        namespaces:
+          from: All
+
+    - name: https-argocd
+      protocol: HTTPS
+      port: 443
+      hostname: argocd.devops60.nupxia.com
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: argocd-tls
+      allowedRoutes:
+        namespaces:
+          from: All

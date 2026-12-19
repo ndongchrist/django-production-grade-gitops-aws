@@ -1,0 +1,31 @@
+# ──────────────────────────────────────────────────────────────
+# Jour 56 : la configuration de la plateforme (Gateway, certificats, routes).
+# Projet "default" : ces ressources touchent tout le cluster
+# (GatewayClass, ClusterIssuer), elles sortent du périmètre du projet "django".
+# ──────────────────────────────────────────────────────────────
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform
+  namespace: argocd
+  annotations:
+    # La plateforme est prête AVANT les applications Django
+    argocd.argoproj.io/sync-wave: "-1"
+  finalizers:
+    # Supprimer cette application supprime la Gateway, donc le load balancer AWS
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ndongchrist/django-production-grade-gitops-aws.git
+    targetRevision: main
+    path: platform
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gateway
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

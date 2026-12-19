@@ -1,0 +1,18 @@
+# ──────────────────────────────────────────────────────────────
+# GatewayClass = « quel logiciel implémente nos Gateways ? »
+# Ici : Envoy Gateway, avec les réglages AWS de envoyproxy.yaml.
+# (L'équivalent, avec Ingress, de l'ancienne IngressClass "nginx".)
+# ──────────────────────────────────────────────────────────────
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: envoy
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  parametersRef:
+    group: gateway.envoyproxy.io
+    kind: EnvoyProxy
+    name: aws-nlb
+    namespace: gateway

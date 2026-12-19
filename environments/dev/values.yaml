@@ -10,5 +10,10 @@ image:
   # ⚠️ Ne pas modifier à la main : mis à jour automatiquement par le pipeline
   # de django-production-grade-app-aws à chaque push sur main.
   tag: "1b9f5e169dd631f10ab99110845861f172174141"
-service:
-  type: LoadBalancer
+# Jour 56 : plus de load balancer par environnement.
+# L'application est publiée en HTTPS par la Gateway commune.
+httpRoute:
+  enabled: true
+  hostname: dev.devops60.nupxia.com
+  gateway:
+    sectionName: https-dev

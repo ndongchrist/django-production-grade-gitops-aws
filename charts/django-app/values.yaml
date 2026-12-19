@@ -22,8 +22,21 @@ environment: dev
 containerPort: 8000
 
 service:
+  # ClusterIP : le Service n'est joignable qu'à l'intérieur du cluster.
+  # Depuis le jour 56, c'est la Gateway qui reçoit le trafic d'Internet.
   type: ClusterIP
   port: 80
+
+# Jour 56 : adresse publique en HTTPS, via la Gateway "main"
+httpRoute:
+  enabled: false
+  # Le nom de domaine de l'application
+  hostname: ""
+  gateway:
+    name: main
+    namespace: gateway
+    # L'écouteur HTTPS de la Gateway correspondant à ce nom de domaine
+    sectionName: ""
 
 # Variables d'environnement transmises à Django
 env:

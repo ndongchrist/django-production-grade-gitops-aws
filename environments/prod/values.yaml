@@ -10,8 +10,13 @@ image:
   # ⚠️ Ne pas modifier à la main : changé uniquement par une pull request
   # de promotion, ouverte automatiquement par le pipeline de l'application.
   tag: "1b9f5e169dd631f10ab99110845861f172174141"
-service:
-  type: LoadBalancer
+# Jour 56 : plus de load balancer par environnement.
+# L'application est publiée en HTTPS par la Gateway commune.
+httpRoute:
+  enabled: true
+  hostname: devops60.nupxia.com
+  gateway:
+    sectionName: https-prod
 resources:
   requests:
     cpu: 100m
