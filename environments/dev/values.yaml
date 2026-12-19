@@ -9,7 +9,7 @@ image:
   repository: 908348521756.dkr.ecr.eu-west-3.amazonaws.com/django-app
   # ⚠️ Ne pas modifier à la main : mis à jour automatiquement par le pipeline
   # de django-production-grade-app-aws à chaque push sur main.
-  tag: "1b9f5e169dd631f10ab99110845861f172174141"
+  tag: "2f07ddc3ce65bc2f4d272a8180dd359232d50cde"
 # Jour 56 : plus de load balancer par environnement.
 # L'application est publiée en HTTPS par la Gateway commune.
 httpRoute:
